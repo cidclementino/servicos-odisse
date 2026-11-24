@@ -2,7 +2,8 @@
 // A casca de cada página (ex.: /residencial/index.html, layout "lp") diz só o endereço; o conteúdo vem da API
 // (servicos-odisse Worker), na ordem: cópia guardada neste navegador (na hora) → API (confere por baixo).
 // Sem cópia, espera a API um instante; se ela não responder, usa a reserva gravada na própria casca.
-// ?previa mostra o rascunho (só para quem entrou no painel neste navegador).
+// ?previa mostra o rascunho (com a senha guardada neste endereço). Desde 24/11/2026 o painel mora no Universo
+// (universo.odisse.com.br/catalogo/) e desenha a prévia ele mesmo; este caminho fica para quem ainda tem a senha aqui.
 
 import { desenharPagina, faqLd, esc } from './blocos.js';
 
@@ -132,7 +133,7 @@ async function daApi() {
   if (previa) {
     const senha = ler('servicos-painel-senha');
     const r = await fetch(`${API}/api/admin/previa/${encodeURIComponent(slug)}`, { headers: { Authorization: `Bearer ${senha || ''}` }, cache: 'no-store' });
-    if (!r.ok) throw new Error(r.status === 401 ? 'Entre no painel neste navegador para ver a prévia.' : `erro ${r.status}`);
+    if (!r.ok) throw new Error(r.status === 401 ? 'Abra a prévia pelo Catálogo de serviços no Universo (universo.odisse.com.br/catalogo/).' : `erro ${r.status}`);
     return (await r.json()).pagina;
   }
   const r = await fetch(`${API}/api/paginas/${encodeURIComponent(slug)}`);

@@ -1,7 +1,7 @@
 // Odisse · API do servicos.odisse.com.br (Cloudflare Worker + KV)
 //
 // O catálogo de serviços e produtos do Odisse: tudo o que está no ar, em desenvolvimento ou a desenvolver,
-// gerido pelo painel oculto servicos.odisse.com.br/painel/ (senha). O que está NO AR e marcado para o
+// gerido pelo Catálogo de serviços no Universo (universo.odisse.com.br/catalogo/; até 24/11/2026, servicos.odisse.com.br/painel/), com senha. O que está NO AR e marcado para o
 // site aparece no grid de serviços da página /inicio/, na ordem do catálogo.
 //
 // Binding (wrangler.toml): KV Namespace `SERVICOS`
