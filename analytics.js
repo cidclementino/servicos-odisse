@@ -6,6 +6,10 @@ window.dataLayer = window.dataLayer || [];
 function gtag(){ dataLayer.push(arguments); }
 gtag('js', new Date());
 
+// Os formulários moram em f.odisse.com.br: o linker leva o clique do anúncio (gclid) e a sessão do GA4 no link (_gl),
+// para a conversão disparada lá contar para a campanha que trouxe a pessoa.
+gtag('set', 'linker', { domains: ['servicos.odisse.com.br', 'f.odisse.com.br'] });
+
 gtag('config', 'G-7LPHDFTZ5T');       // Google Analytics (GA4)
 gtag('config', 'AW-18312358206');     // Google Ads (conta)
 
