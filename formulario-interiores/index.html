@@ -1,30 +1,20 @@
 ---
-layout: embed
-title: "Odisse Arquitetos — Formulário de Projeto de Interiores"
+layout: null
 ---
-<div style="position:fixed;top:0px;left:0px;right:0px;bottom:0px;"><div data-fillout-id="bCwJDu7rtHus" data-fillout-embed-type="fullscreen" style="width:100%;height:100%;" data-fillout-inherit-parameters ></div><script src="https://server.fillout.com/embed/v1/"></script></div>
-
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Odisse</title>
+<link rel="canonical" href="https://f.odisse.com.br/projetos-de-interiores/">
+<meta http-equiv="refresh" content="0; url=https://f.odisse.com.br/projetos-de-interiores/?origem=lp-interiores">
 <script>
-window.addEventListener('message', function (event) {
-  if (!event.data || !event.data.type) return;
-
-  if (event.data.type === 'form_init') {
-    gtag('event', 'formulario_iniciado', {
-      'form_name': 'interiores'
-    });
-  }
-
-  if (event.data.type === 'page_change') {
-    gtag('event', 'formulario_etapa', {
-      'form_name': 'interiores',
-      'step_id': event.data.stepId
-    });
-  }
-
-  if (event.data.type === 'form_submit') {
-    gtag('event', 'conversion', {
-      'send_to': 'AW-18312358206/hmLlCNLg29IcEL7SgZxE'
-    });
-  }
-});
+  // o formulário saiu do Fillout e mora em f.odisse.com.br; os parâmetros do link (utm, gclid) vão junto
+  var q = new URLSearchParams(location.search);
+  if (!q.has('origem')) q.set('origem', 'lp-interiores');
+  location.replace('https://f.odisse.com.br/projetos-de-interiores/?' + q.toString());
 </script>
+</head>
+<body><p><a href="https://f.odisse.com.br/projetos-de-interiores/?origem=lp-interiores">Abrir o formulário</a></p></body>
+</html>
