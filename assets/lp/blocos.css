@@ -49,9 +49,9 @@ body.lp {
 .lp-barra { padding: clamp(10px, 1.4vh, 14px) 40px; display: flex; align-items: center; flex-shrink: 0; position: relative; z-index: 3; }
 .lp-marca { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: var(--lp-tinta); }
 .lp-selo { width: 24px; height: 24px; background: currentColor; flex: none;
-  -webkit-mask: url(https://marca.odisse.com.br/selos/roda.svg) center / contain no-repeat; mask: url(https://marca.odisse.com.br/selos/roda.svg) center / contain no-repeat; }
+  -webkit-mask: url(https://marca.odisse.com.br/selos/odisse-arquitetos.svg) center / contain no-repeat; mask: url(https://marca.odisse.com.br/selos/odisse-arquitetos.svg) center / contain no-repeat; }
 .lp-logotipo { width: 70px; height: 15px; background: currentColor; flex: none;
-  -webkit-mask: url(https://marca.odisse.com.br/logos/logotipo-odisse.svg) center / contain no-repeat; mask: url(https://marca.odisse.com.br/logos/logotipo-odisse.svg) center / contain no-repeat; }
+  -webkit-mask: url(https://marca.odisse.com.br/logos/odisse-estudio-01.svg) center / contain no-repeat; mask: url(https://marca.odisse.com.br/logos/odisse-estudio-01.svg) center / contain no-repeat; }
 .lp-nucleo { font-size: 10.5px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--lp-tinta-2);
   padding-left: 12px; border-left: 1px solid var(--lp-linha); line-height: 15px; }
 
@@ -212,7 +212,7 @@ body.lp {
 .lp-rodape .lp-moldura { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .lp-lema { font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--lp-papel); margin-bottom: 10px; }
 .lp-assinatura { display: block; width: 150px; height: 71px; background: var(--lp-papel);
-  -webkit-mask: url(https://marca.odisse.com.br/logos/odisse-assinatura-vertical.svg) center / contain no-repeat; mask: url(https://marca.odisse.com.br/logos/odisse-assinatura-vertical.svg) center / contain no-repeat; }
+  -webkit-mask: url(https://marca.odisse.com.br/logos/odisse-estudio-05.svg) center / contain no-repeat; mask: url(https://marca.odisse.com.br/logos/odisse-estudio-05.svg) center / contain no-repeat; }
 .lp-rodape-cidade { font-size: 12px; margin-top: 6px; }
 .lp-rodape-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 22px; margin-top: 14px; font-size: 12.5px; letter-spacing: .03em; }
 .lp-rodape-links a { color: rgba(250, 250, 247, .78); text-decoration: none; transition: color .2s ease; }
