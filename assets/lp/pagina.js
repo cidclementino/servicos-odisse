@@ -83,6 +83,7 @@ function flutuante() {
   const bt = raiz.querySelector('.lp-flutuante');
   vigia?.disconnect();
   if (!bt || !('IntersectionObserver' in window)) return;
+  bt.classList.add('escondido'); // só aparece depois da primeira conferência
   const avista = new Set();
   vigia = new IntersectionObserver((es) => {
     for (const e of es) avista[e.isIntersecting ? 'add' : 'delete'](e.target);
