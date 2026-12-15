@@ -77,7 +77,7 @@ function gridServicos() {
 }
 
 // ---------------------------------------------------------------- WhatsApp flutuante
-// some enquanto houver outro botão de contato na tela (na abertura, no fim dos módulos) ou o rodapé
+// some enquanto houver outro botão de contato na tela (na abertura, no fim dos módulos), os cartões de serviço ou o rodapé
 let vigia = null;
 function flutuante() {
   const bt = raiz.querySelector('.lp-flutuante');
@@ -88,7 +88,7 @@ function flutuante() {
     for (const e of es) avista[e.isIntersecting ? 'add' : 'delete'](e.target);
     bt.classList.toggle('escondido', avista.size > 0);
   });
-  raiz.querySelectorAll('.lp-botoes, .lp-rodape').forEach((x) => vigia.observe(x));
+  raiz.querySelectorAll('.lp-botoes, .lp-grade-servicos, .lp-rodape').forEach((x) => vigia.observe(x));
 }
 
 // ---------------------------------------------------------------- marca: a última cópia na hora, a nova por baixo
