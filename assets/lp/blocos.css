@@ -7,7 +7,7 @@
      marca: o principal na página, o secundário na abertura com imagem, na faixa final e no rodapé (blocos.js põe o
      data-esquema). Trocar o esquema do núcleo no Universo repinta tudo.
    · texto: o estilo vem no HTML com data-estilo (titulo-pagina, titulo-secao, subtitulo, corpo, apoio, rotulo, botao).
-   Desenho do odisse.com.br: tudo alinhado à esquerda, botões retos, linhas de 1 px só nas fichas e listas, e os pontos
+   Desenho do odisse.com.br: tudo alinhado à esquerda, botões com o boleamento da marca, linhas de 1 px só nas fichas e listas, e os pontos
    nos cantos das imagens. */
 
 :root { --lp-margem: clamp(24px, 4vw, 64px); --lp-secao: clamp(72px, 9vw, 128px); }
@@ -50,11 +50,11 @@ body.lp[data-esquema] { background: var(--fundo); }
 .lp-texto p + p { margin-top: .8em; }
 .lp-cab + * { margin-top: clamp(32px, 4vw, 56px); }
 
-/* ---------------------------------------------------------------- botões: retos; o principal cheio, o outro com contorno */
+/* ---------------------------------------------------------------- botões: com o boleamento da marca; o principal cheio, o outro com contorno */
 .lp-botoes { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
 .lp-botoes.fim { margin-top: clamp(40px, 4vw, 56px); }
 .lp-botoes.fim-esq { margin-top: 32px; }
-.lp-botao { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 14px 28px; text-decoration: none; cursor: pointer;
+.lp-botao { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 14px 28px; text-decoration: none; cursor: pointer; border-radius: var(--odisse-raio-botao);
   border: 1px solid var(--acento); background: var(--acento); color: var(--sobre-acento);
   transition: background-color .2s ease, border-color .2s ease, color .2s ease; }
 .lp-botao:hover { background: var(--texto); border-color: var(--texto); color: var(--fundo); }
@@ -174,7 +174,7 @@ body.lp[data-esquema] { background: var(--fundo); }
 .lp-rodape__creditos { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: clamp(56px, 6vw, 88px); color: var(--texto-secundario); }
 
 /* ---------------------------------------------------------------- WhatsApp flutuante: só aparece quando não há outro botão de contato à vista (pagina.js) */
-.lp-flutuante { position: fixed; bottom: 22px; right: var(--lp-margem); z-index: 50; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 12px 20px;
+.lp-flutuante { position: fixed; bottom: 22px; right: var(--lp-margem); z-index: 50; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 12px 20px; border-radius: var(--odisse-raio-botao);
   background: var(--fundo); color: var(--texto); border: 1px solid var(--contorno); text-decoration: none;
   transition: opacity .2s ease, visibility .2s, background-color .2s ease, color .2s ease, border-color .2s ease; }
 .lp-flutuante:hover { background: var(--acento); border-color: var(--acento); color: var(--sobre-acento); }
