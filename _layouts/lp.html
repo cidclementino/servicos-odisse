@@ -8,8 +8,8 @@
 <meta name="description" content="{{ reserva.descricao | default: page.description | escape }}">
 {% if page.noindex %}<meta name="robots" content="noindex">{% else %}<link rel="canonical" href="https://servicos.odisse.com.br{{ page.url }}">{% endif %}
 <link rel="icon" href="https://marca.odisse.com.br/favicon/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="icon" href="https://marca.odisse.com.br/favicon/favicon-32x32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="https://marca.odisse.com.br/favicon/apple-touch-icon.png">
 {% include analytics.html %}
 <link rel="preconnect" href="https://servicos-odisse.reservaprojectbasework.workers.dev" crossorigin>
 <link rel="stylesheet" href="https://marca.odisse.com.br/v1/marca.css">
@@ -17,10 +17,10 @@
 <script src="/assets/config.js"></script>
 <script type="module" src="/assets/lp/pagina.js?v={{ site.time | date: '%s' }}"></script>
 </head>
-<body class="lp">
+<body class="lp" data-esquema="branco">
 {%- comment -%}
   Casca de uma landing page. O desenho mora na biblioteca de blocos (assets/lp/blocos.js + blocos.css);
-  o conteúdo vem da API (montado no painel: servicos.odisse.com.br/painel/). A reserva abaixo (de
+  o conteúdo vem da API (montado no painel: universo.odisse.com.br/catalogo/). A reserva abaixo (de
   _data/paginas/<endereço>.json) só aparece se a API não responder na primeira visita.
 {%- endcomment %}
 <main id="lp" class="lp-carregando" data-pagina="{{ page.pagina }}"></main>

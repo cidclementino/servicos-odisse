@@ -10,12 +10,52 @@
 // Usado por: assets/lp/pagina.js (site), painel/painel.js (montador) e worker/index.js (limpeza ao gravar).
 // Por isso este arquivo não toca em window nem em document.
 //
+// Marca: cores, estilos de texto, logos e contatos vêm de marca.odisse.com.br. As peças recebem data-esquema (o esquema
+// principal ou o secundário do núcleo Arquitetos) e data-estilo; nenhuma cor nem fonte aparece aqui ou no blocos.css.
+//
 // Página = { slug, titulo, descricao, formulario, chamada, whatsapp, textoWhatsapp, blocos: [bloco] }
 // Bloco  = { uid, tipo, dados: { ...campos do tipo } }
 // Imagem = { ref, w, h } (enviada pelo painel, servida pela API em /img/<ref>) ou { caminho } (arquivo do site)
 
-export const WHATSAPP = 'https://wa.me/5583991223088';
 export const MARCA = 'https://marca.odisse.com.br';
+
+// ---------------------------------------------------------------- marca
+
+// O que as páginas usam do odisse.json. Estes valores são a reserva, para a primeira visita sem resposta da marca;
+// lerMarca() troca pelos de verdade.
+export const marca = {
+  principal: 'branco', secundario: 'azul',
+  selo: { arquivo: 'selos/odisse-arquitetos.svg' },
+  logo: { arquivo: 'logos/odisse-estudio-01.svg', proprio: false },      // logo principal
+  assinatura: { arquivo: 'logos/odisse-estudio-05.svg', proprio: false }, // assinatura vertical
+  nome: 'Odisse, Estúdio de Arquitetura e Design', email: 'contato@odisse.com.br', telefone: '+55 83 99122-3088', whatsapp: 'https://wa.me/5583991223088',
+  endereco: ['Rua Bananeiras, nº 361 – Sala 107', 'Manaíra, João Pessoa – PB'],
+  redes: [['Instagram', 'https://www.instagram.com/odisse.estudio/'], ['TikTok', 'https://www.tiktok.com/@odisse.estudio'], ['YouTube', 'https://www.youtube.com/@odisseestudio']],
+};
+const REDES = { instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube', linkedin: 'LinkedIn', pinterest: 'Pinterest', behance: 'Behance' };
+
+// os logos são achados pela atribuição: a peça do Arquitetos, se já existe; enquanto falta, a do Estúdio
+export function aplicarMarca(d) {
+  const arq = d.nucleos.find((n) => n.id === 'arquitetos'), mae = d.nucleos.find((n) => n.marca_mae);
+  const peca = (atribuicao) => {
+    const de = (n) => n?.logos?.find((l) => l.atribuicao === atribuicao && l.mono);
+    const propria = de(arq);
+    return propria ? { arquivo: propria.arquivo, proprio: true } : { arquivo: de(mae).arquivo, proprio: false };
+  };
+  const e = d.endereco, c = d.contato;
+  return Object.assign(marca, {
+    principal: arq.esquemas?.principal || marca.principal, secundario: arq.esquemas?.secundario || marca.secundario,
+    selo: { arquivo: arq.selo.arquivo }, logo: peca('principal'), assinatura: peca('assinatura_vertical'),
+    nome: d.nome_completo, email: c.email, telefone: c.telefone, whatsapp: c.whatsapp_link || '',
+    endereco: [e.logradouro, `${e.bairro}, ${e.cidade} – ${e.uf}`],
+    redes: Object.entries(d.redes).filter(([k, u]) => REDES[k] && u).map(([k, u]) => [REDES[k], u]),
+  });
+}
+export const lerMarca = () => fetch(`${MARCA}/odisse.json`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(aplicarMarca);
+
+// peça de uma cor, que toma a cor do texto
+const PROPORCAO = { logo: 4.6, assinatura: 2.1, selo: 1 };
+const pecaDaMarca = (qual, classe, rotulo = '') => `<i class="lp-peca ${classe}" style="--peca:url('${MARCA}/${marca[qual].arquivo}');--prop:${PROPORCAO[qual]}"${rotulo ? ` role="img" aria-label="${rotulo}"` : ' aria-hidden="true"'}></i>`;
 
 // ---------------------------------------------------------------- campos
 
@@ -47,6 +87,8 @@ export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&a
 const paras = (s, classe) => String(s ?? '').trim().split(/\n\s*\n/).filter(Boolean)
   .map((p) => `<p${classe ? ` class="${classe}"` : ''}>${esc(p.trim()).replace(/\n/g, '<br>')}</p>`).join('');
 const linha = (s) => esc(s).replace(/\n/g, '<br>');
+// a medida não vai para caixa alta com o título: m², km
+const numero = (s) => esc(s).replace(/(\d\s*)(m²|m2|km|ha)(?![\p{L}\d])/giu, (_, n, u) => `${n}<span class="lp-unidade">${u}</span>`);
 const ROMANOS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 export const uid = () => Math.random().toString(36).slice(2, 10);
 
@@ -58,35 +100,42 @@ export function urlImagem(im, api) {
   return '';
 }
 
-const SETA = '<span class="seta" aria-hidden="true">→</span>';
+const SETA = '<span aria-hidden="true">→</span>';
 const ZAP = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.91-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.7.63.71.22 1.36.2 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.18-1.41-.08-.13-.28-.2-.57-.35z"/><path d="M12 2C6.48 2 2 6.48 2 12c0 1.9.53 3.67 1.44 5.18L2 22l4.96-1.42A9.94 9.94 0 0 0 12 22c5.53 0 10.01-4.48 10.01-10S17.53 2 12 2zm0 18.13a8.08 8.08 0 0 1-4.13-1.13l-.3-.18-3.01.86.8-2.94-.19-.3a8.09 8.09 0 0 1-1.24-4.44c0-4.47 3.64-8.12 8.13-8.12 2.17 0 4.21.85 5.75 2.38a8.08 8.08 0 0 1 2.38 5.75c0 4.47-3.64 8.12-8.19 8.12z"/></svg>';
 
-// botões de contato da página: formulário (areia) e WhatsApp (ardósia); sem formulário, o WhatsApp vira o principal
-function botoes(ctx, { texto, centro, classe = '' } = {}) {
+// botões de contato da página: formulário (cheio, no acento) e WhatsApp (contorno); sem formulário, o WhatsApp vira o principal
+function botoes(ctx, { texto, classe = '' } = {}) {
   const pg = ctx.pagina;
   const partes = [];
-  if (pg.formulario) partes.push(`<a href="${esc(pg.formulario)}" class="lp-botao principal">${esc(texto || pg.chamada || 'Quero Solicitar um Orçamento')} ${SETA}</a>`);
-  if (pg.whatsapp !== false) {
+  if (pg.formulario) partes.push(`<a href="${esc(pg.formulario)}" class="lp-botao principal" data-estilo="botao">${esc(texto || pg.chamada || 'Quero Solicitar um Orçamento')} ${SETA}</a>`);
+  if (pg.whatsapp !== false && marca.whatsapp) {
     const principal = !pg.formulario;
     const rot = principal && texto ? texto : (pg.textoWhatsapp || 'Quero Falar no WhatsApp');
-    partes.push(`<a href="${WHATSAPP}" class="lp-botao ${principal ? 'principal' : 'zap'}" target="_blank" rel="noopener">${principal ? '' : ZAP}${esc(rot)}${principal ? ` ${SETA}` : ''}</a>`);
+    partes.push(`<a href="${esc(marca.whatsapp)}" class="lp-botao ${principal ? 'principal' : 'zap'}" data-estilo="botao" target="_blank" rel="noopener">${principal ? '' : ZAP}${esc(rot)}${principal ? ` ${SETA}` : ''}</a>`);
   }
   if (!partes.length) return '';
-  return `<div class="lp-botoes${centro ? ' centro' : ''}${classe ? ` ${classe}` : ''}">${partes.join('')}</div>`;
+  return `<div class="lp-botoes${classe ? ` ${classe}` : ''}">${partes.join('')}</div>`;
 }
 
 function imagemOu(im, ctx, rotulo, classe = '', alt = '') {
   const u = urlImagem(im, ctx.api);
   if (u) return `<div class="lp-foto ${classe}"><img src="${esc(u)}" alt="${esc(alt || rotulo)}" loading="lazy" decoding="async"></div>`;
-  return `<div class="lp-foto vazia ${classe}"><span>Imagem<br>${esc(rotulo)}</span></div>`;
+  return `<div class="lp-foto vazia ${classe}"><span data-estilo="apoio">Imagem<br>${esc(rotulo)}</span></div>`;
 }
-const fitas = '<i class="fita f1"></i><i class="fita f2"></i><i class="fita f3"></i><i class="fita f4"></i>';
-const comFitas = (html) => `<div class="lp-fitas">${fitas}${html}</div>`;
 
-function cabecalho(d, { centro } = {}) {
-  return `${d.rotulo ? `<div class="lp-rotulo">${esc(d.rotulo)}</div>` : ''}`
-    + `${d.titulo ? `<h2 class="lp-titulo">${linha(d.titulo)}</h2>` : ''}`
+// título à esquerda e texto à direita; empilhado quando o módulo já tem outra coluna ao lado
+function cabecalho(d, { empilhado } = {}) {
+  const partes = `${d.rotulo ? `<div class="lp-rotulo" data-estilo="rotulo">${esc(d.rotulo)}</div>` : ''}`
+    + `${d.titulo ? `<h2 class="lp-titulo" data-estilo="titulo-secao">${linha(d.titulo)}</h2>` : ''}`
     + `${d.texto ? `<div class="lp-texto">${paras(d.texto)}</div>` : ''}`;
+  return partes && `<div class="lp-cab${empilhado ? ' empilhado' : ''}">${partes}</div>`;
+}
+
+// título da abertura com mais de uma frase: a primeira é o título; o resto vira subtítulo, dentro do mesmo h1
+function tituloAbertura(texto) {
+  const m = String(texto ?? '').trim().match(/^([^.!?\n]{8,}[.!?])\s+(\S[\s\S]*)$/);
+  const [um, resto] = m ? [m[1], m[2]] : [texto, ''];
+  return `<h1><span class="lp-abertura-titulo" data-estilo="titulo-pagina" style="display:block">${linha(um)}</span>${resto ? ` <span class="lp-abertura-sub" data-estilo="subtitulo" style="display:block">${linha(resto)}</span>` : ''}</h1>`;
 }
 
 // ---------------------------------------------------------------- tipos de bloco
@@ -94,9 +143,9 @@ function cabecalho(d, { centro } = {}) {
 export const TIPOS = [
   {
     id: 'abertura', nome: 'Abertura', grupo: 'Topo', topo: true, unico: true,
-    desc: 'Primeira tela inteira: imagem de fundo com véu, título, texto, números e os botões de contato.',
+    desc: 'Primeira tela inteira: imagem de fundo, título, texto, números e os botões de contato.',
     campos: [
-      img('imagem', 'Imagem de fundo', 'paisagem', { dica: 'Horizontal, a maior possível. Fica atrás do véu ardósia.' }),
+      img('imagem', 'Imagem de fundo', 'paisagem', { dica: 'Horizontal, a maior possível. Fica sob a Sobreposição da marca.' }),
       t('titulo', 'Título', 160),
       a('texto', 'Texto', 400),
       lista('prova', 'Números', [t('valor', 'Número', 24), t('complemento', 'Complemento', 30)], { max: 3, rotuloItem: 'Número', dica: 'Linha curta sob o texto, ex.: +50 projetos · 5 anos de atuação' }),
@@ -106,17 +155,16 @@ export const TIPOS = [
     desenhar(d, ctx) {
       const u = urlImagem(d.imagem, ctx.api);
       const prova = (d.prova || []).filter((x) => x.valor || x.complemento)
-        .map((x) => `<span><b>${esc(x.valor)}</b>${x.complemento ? ` ${esc(x.complemento)}` : ''}</span>`).join('<i class="ponto-sep" aria-hidden="true"></i>');
-      return `<section class="lp-abertura">
-        <div class="lp-abertura-fundo${u ? '' : ' vazia'}"${u ? ` style="background-image:url('${esc(u)}')"` : ''}>${u ? '' : '<span>Imagem de fundo</span>'}</div>
+        .map((x) => `<span><b>${esc(x.valor)}</b>${x.complemento ? ` ${esc(x.complemento)}` : ''}</span>`).join('');
+      return `<section class="lp-abertura" data-esquema="${marca.secundario}">
+        <div class="lp-abertura-fundo${u ? '' : ' vazia'}"${u ? ` style="background-image:url('${esc(u)}')"` : ''}>${u ? '' : '<span data-estilo="apoio">Imagem de fundo</span>'}</div>
         <div class="lp-abertura-veu"></div>
         <div class="lp-moldura lp-abertura-conteudo">
-          <div class="lp-traco"></div>
-          <h1 class="lp-abertura-titulo">${linha(d.titulo)}</h1>
+          ${tituloAbertura(d.titulo)}
           ${d.texto ? `<div class="lp-abertura-texto">${paras(d.texto)}</div>` : ''}
-          ${prova ? `<div class="lp-prova">${prova}</div>` : ''}
+          <div class="lp-prova">${prova}</div>
           ${botoes(ctx)}
-          ${d.nota ? `<div class="lp-nota">${esc(d.nota)}</div>` : ''}
+          ${d.nota ? `<div class="lp-nota" data-estilo="apoio">${esc(d.nota)}</div>` : ''}
         </div>
       </section>`;
     },
@@ -128,9 +176,9 @@ export const TIPOS = [
     exemplo: { titulo: 'Escolha o serviço certo pra você.', texto: 'Escolha abaixo o tipo de projeto mais próximo do seu momento.' },
     desenhar(d) {
       return `<section class="lp-hub">
-        <div class="lp-moldura"><div class="lp-hub-cab">
-          <h1 class="lp-hub-titulo">${linha(d.titulo)}</h1>
-          ${d.texto ? `<div class="lp-hub-texto">${paras(d.texto)}</div>` : ''}
+        <div class="lp-moldura"><div class="lp-cab">
+          <h1 class="lp-titulo" data-estilo="titulo-pagina">${linha(d.titulo)}</h1>
+          ${d.texto ? `<div class="lp-texto lp-hub-texto">${paras(d.texto)}</div>` : ''}
         </div></div>
       </section>
       <section class="lp-hub-cartoes"><div class="lp-moldura"><div class="lp-grade-servicos" data-grid-servicos></div></div></section>`;
@@ -143,23 +191,22 @@ export const TIPOS = [
     exemplo: { titulo: 'Um espaço que precisa de mudanças.', colunas: [{ titulo: 'Residencial', texto: 'Um apartamento recém-comprado, ainda vazio.' }, { titulo: 'Comercial', texto: 'Um espaço comercial recém-alugado.' }], botoes: true },
     desenhar(d, ctx) {
       return `<section><div class="lp-moldura">
-        ${d.rotulo ? `<div class="lp-rotulo">${esc(d.rotulo)}</div>` : ''}
-        <h2 class="lp-titulo largo">${linha(d.titulo)}</h2>
-        <div class="lp-duas">${(d.colunas || []).map((c) => `<div class="lp-coluna"><h3>${esc(c.titulo)}</h3>${paras(c.texto)}</div>`).join('')}</div>
-        ${d.botoes ? botoes(ctx, { centro: true, classe: 'fim' }) : ''}
+        ${cabecalho(d)}
+        <div class="lp-duas">${(d.colunas || []).map((c) => `<div class="lp-coluna"><h3 data-estilo="subtitulo">${esc(c.titulo)}</h3>${paras(c.texto)}</div>`).join('')}</div>
+        ${d.botoes ? botoes(ctx, { classe: 'fim' }) : ''}
       </div></section>`;
     },
   },
   {
     id: 'antes-depois', nome: 'Antes e depois', grupo: 'Imagens', cta: true,
-    desc: 'Pares de imagens lado a lado, com as etiquetas Antes e Depois e o nome do projeto embaixo.',
+    desc: 'Pares de imagens lado a lado, com as legendas Antes e Depois e o nome do projeto em cima.',
     campos: [ROTULO, TITULO, TEXTO, lista('pares', 'Pares', [t('nome', 'Nome', 120), img('antes', 'Antes', 'paisagem'), img('depois', 'Depois', 'paisagem')], { max: 6, rotuloItem: 'Par' }), BOTOES],
     exemplo: { rotulo: 'Transformações', titulo: 'Transformações recentes', pares: [{ nome: 'Apartamento 2503' }], botoes: false },
     desenhar(d, ctx) {
-      const lado = (im, nome, qual) => `<div class="lp-comparar-lado ${qual}">${comFitas(imagemOu(im, ctx, `${nome} — ${qual}`, 'p169'))}<span class="lp-etq-foto">${qual === 'antes' ? 'Antes' : 'Depois'}</span></div>`;
+      const lado = (im, nome, qual) => `<div>${imagemOu(im, ctx, `${nome}, ${qual}`, 'p169')}<div class="lp-etiqueta" data-estilo="apoio">${qual === 'antes' ? 'Antes' : 'Depois'}</div></div>`;
       return `<section><div class="lp-moldura">${cabecalho(d)}
-        <div class="lp-comparacoes">${(d.pares || []).map((p) => `<div class="lp-comparacao"><div class="lp-comparar">${lado(p.antes, p.nome, 'antes')}${lado(p.depois, p.nome, 'depois')}</div><div class="lp-legenda-forte">${esc(p.nome)}</div></div>`).join('')}</div>
-        ${d.botoes ? botoes(ctx, { centro: true, classe: 'fim' }) : ''}
+        <div class="lp-comparacoes">${(d.pares || []).map((p) => `<div><h3 data-estilo="subtitulo">${esc(p.nome)}</h3><div class="lp-comparar">${lado(p.antes, p.nome, 'antes')}${lado(p.depois, p.nome, 'depois')}</div></div>`).join('')}</div>
+        ${d.botoes ? botoes(ctx, { classe: 'fim' }) : ''}
       </div></section>`;
     },
   },
@@ -171,36 +218,36 @@ export const TIPOS = [
     desenhar(d, ctx) {
       const itens = d.itens || [];
       return `<section><div class="lp-moldura">${cabecalho(d)}
-        <div class="lp-numerados${itens.length === 4 ? ' c4' : ''}">${itens.map((it, i) => `<div class="lp-numerado"><span class="lp-num">${ROMANOS[i] || i + 1}.</span><h3>${esc(it.titulo)}</h3>${paras(it.texto)}</div>`).join('')}</div>
-        ${d.botoes ? botoes(ctx, { centro: true, classe: 'fim' }) : ''}
+        <div class="lp-numerados${itens.length === 4 ? ' c4' : ''}">${itens.map((it, i) => `<div class="lp-numerado"><span class="lp-num" data-estilo="titulo-secao">${ROMANOS[i] || i + 1}.</span><h3 data-estilo="subtitulo">${esc(it.titulo)}</h3>${paras(it.texto)}</div>`).join('')}</div>
+        ${d.botoes ? botoes(ctx, { classe: 'fim' }) : ''}
       </div></section>`;
     },
   },
   {
     id: 'projetos', nome: 'Portfólio', grupo: 'Imagens', cta: true,
-    desc: 'Grade de projetos em duas colunas: imagem com fitas, nome, lugar e área; etiqueta e síntese opcionais.',
+    desc: 'Grade de projetos em duas colunas: imagem, nome, lugar e área; etiqueta e síntese opcionais.',
     campos: [ROTULO, TITULO, TEXTO,
-      lista('projetos', 'Projetos', [img('imagem', 'Imagem', 'paisagem'), t('nome', 'Nome', 120), t('local', 'Lugar', 60), t('area', 'Área', 30), t('tipo', 'Etiqueta sobre a imagem', 30), a('sintese', 'Síntese', 300)], { max: 8, rotuloItem: 'Projeto' }),
+      lista('projetos', 'Projetos', [img('imagem', 'Imagem', 'paisagem'), t('nome', 'Nome', 120), t('local', 'Lugar', 60), t('area', 'Área', 30), t('tipo', 'Etiqueta', 30), a('sintese', 'Síntese', 300)], { max: 8, rotuloItem: 'Projeto' }),
       t('chamada', 'Texto do botão do formulário neste módulo', 40, { dica: 'Vazio = o texto da página' }), BOTOES],
     exemplo: { rotulo: 'Projetos', titulo: 'Projetos que já ganharam forma', projetos: [{ nome: 'Residência YVC', local: 'João Pessoa, PB', area: '480 m²' }, { nome: 'Residência FAF', local: 'Bananeiras, PB', area: '240 m²' }], botoes: true },
     desenhar(d, ctx) {
       return `<section id="projetos"><div class="lp-moldura">${cabecalho(d)}
-        <div class="lp-projetos">${(d.projetos || []).map((p) => `<div class="lp-projeto">${comFitas(imagemOu(p.imagem, ctx, p.nome, 'p32', p.nome) + (p.tipo ? `<span class="lp-etq-foto">${esc(p.tipo)}</span>` : ''))}
-          <div class="lp-legenda"><b>${esc(p.nome)}</b><span>${[p.local, p.area].filter(Boolean).map(esc).join(' · ')}</span>${p.sintese ? `<p>${esc(p.sintese)}</p>` : ''}</div></div>`).join('')}</div>
-        ${d.botoes ? botoes(ctx, { centro: true, classe: 'fim', texto: d.chamada }) : ''}
+        <div class="lp-projetos">${(d.projetos || []).map((p) => `<div class="lp-projeto">${imagemOu(p.imagem, ctx, p.nome, 'p32', p.nome)}
+          <div class="lp-legenda"><h3 data-estilo="subtitulo">${esc(p.nome)}</h3><span data-estilo="apoio">${[p.tipo, p.local, p.area].filter(Boolean).map(esc).join(' · ')}</span>${p.sintese ? `<p>${esc(p.sintese)}</p>` : ''}</div></div>`).join('')}</div>
+        ${d.botoes ? botoes(ctx, { classe: 'fim', texto: d.chamada }) : ''}
       </div></section>`;
     },
   },
   {
     id: 'escopo', nome: 'Itens inclusos', grupo: 'Texto', cta: true,
-    desc: 'O que o cliente recebe: lista em duas colunas com marcadores e uma imagem em faixa embaixo.',
+    desc: 'O que o cliente recebe: lista em duas colunas e uma imagem em faixa embaixo.',
     campos: [ROTULO, TITULO, TEXTO, { id: 'itens', tipo: 'textos', rotulo: 'Itens', max: 12, maxItem: 200 }, img('imagem', 'Imagem em faixa', 'faixa', { dica: 'Proporção 3:1' }), BOTOES],
     exemplo: { rotulo: 'Escopo', titulo: 'O que você recebe', itens: ['Projeto do conceito à execução', 'Acompanhamento da aprovação', 'Compatibilização com complementares', 'Suporte técnico até a entrega'], botoes: false },
     desenhar(d, ctx) {
       return `<section id="escopo"><div class="lp-moldura">${cabecalho(d)}
-        <div class="lp-escopo">${(d.itens || []).filter(Boolean).map((x) => `<div class="lp-escopo-item"><i aria-hidden="true"></i>${esc(x)}</div>`).join('')}</div>
-        ${d.imagem || ctx.vazias ? imagemOu(d.imagem, ctx, 'Imagem em faixa', 'p31 lp-escopo-foto') : ''}
-        ${d.botoes ? botoes(ctx, { centro: true, classe: 'fim' }) : ''}
+        <ul class="lp-escopo">${(d.itens || []).filter(Boolean).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+        ${d.imagem || ctx.vazias ? imagemOu(d.imagem, ctx, 'Imagem em faixa', 'p31 lp-escopo-foto desenho') : ''}
+        ${d.botoes ? botoes(ctx, { classe: 'fim' }) : ''}
       </div></section>`;
     },
   },
@@ -211,58 +258,58 @@ export const TIPOS = [
     exemplo: { rotulo: 'Do papel à obra', titulo: 'Acompanhamos até o último detalhe', imagens: [{ legenda: 'Visita técnica' }, { legenda: 'Obra em execução' }], botoes: false },
     desenhar(d, ctx) {
       return `<section><div class="lp-moldura lp-lado-a-lado">
-        <div>${cabecalho(d)}${d.botoes ? botoes(ctx, { classe: 'fim-esq' }) : ''}</div>
-        <div class="lp-duas-fotos">${(d.imagens || []).map((x) => `<div>${comFitas(imagemOu(x.imagem, ctx, x.legenda || 'Imagem', 'p34', x.legenda))}<div class="lp-legenda-fina">${esc(x.legenda)}</div></div>`).join('')}</div>
+        <div>${cabecalho(d, { empilhado: true })}${d.botoes ? botoes(ctx, { classe: 'fim-esq' }) : ''}</div>
+        <div class="lp-duas-fotos">${(d.imagens || []).map((x) => `<div>${imagemOu(x.imagem, ctx, x.legenda || 'Imagem', 'p34', x.legenda)}<div class="lp-legenda-fina" data-estilo="apoio">${esc(x.legenda)}</div></div>`).join('')}</div>
       </div></section>`;
     },
   },
   {
     id: 'perguntas', nome: 'Perguntas frequentes', grupo: 'Texto',
-    desc: 'Perguntas que abrem e fecham, centradas. Cada resposta pode levar um botão para outra página. Vai também para o Google como FAQ.',
+    desc: 'Título à esquerda e perguntas que abrem e fecham à direita. Cada resposta pode levar um botão para outra página. Vai também para o Google como FAQ.',
     campos: [ROTULO, TITULO, TEXTO, lista('perguntas', 'Perguntas', [t('pergunta', 'Pergunta', 200), a('resposta', 'Resposta', 1200), { id: 'link', tipo: 'link', rotulo: 'Link do botão (opcional)' }, t('botao', 'Texto do botão (opcional)', 40)], { max: 15, rotuloItem: 'Pergunta' })],
     exemplo: { rotulo: 'Dúvidas frequentes', titulo: 'Perguntas antes de começar', perguntas: [{ pergunta: 'Quanto custa um projeto?', resposta: 'Fazemos um orçamento a partir de uma conversa inicial.' }, { pergunta: 'Vocês atendem em outras cidades?', resposta: 'Sim, em todo o Brasil.' }] },
     desenhar(d) {
-      return `<section><div class="lp-moldura lp-centro">${cabecalho(d)}
-        <div class="lp-perguntas">${(d.perguntas || []).map((q, i) => `<details class="lp-pergunta"${i === 0 ? ' open' : ''}><summary>${esc(q.pergunta)}<i class="lp-mais" aria-hidden="true"></i></summary>
-          <div class="lp-resposta">${paras(q.resposta)}${q.link && q.botao ? `<a href="${esc(q.link)}" class="lp-botao principal">${esc(q.botao)} ${SETA}</a>` : ''}</div></details>`).join('')}</div>
+      return `<section><div class="lp-moldura lp-lado-a-lado">${cabecalho(d, { empilhado: true }) || '<div></div>'}
+        <div class="lp-perguntas" style="margin-top:0">${(d.perguntas || []).map((q, i) => `<details class="lp-pergunta"${i === 0 ? ' open' : ''}><summary data-estilo="subtitulo">${esc(q.pergunta)}<i class="lp-mais" aria-hidden="true"></i></summary>
+          <div class="lp-resposta">${paras(q.resposta)}${q.link && q.botao ? `<a href="${esc(q.link)}" class="lp-botao principal" data-estilo="botao">${esc(q.botao)} ${SETA}</a>` : ''}</div></details>`).join('')}</div>
       </div></section>`;
     },
   },
   {
-    id: 'autoria', nome: 'Autoria', grupo: 'Fundo ardósia', escuro: true,
-    desc: 'Sobre ardósia: foto quadrada com fitas à esquerda, quem conduz os projetos à direita.',
+    id: 'autoria', nome: 'Autoria', grupo: 'Esquema secundário', escuro: true,
+    desc: 'No esquema secundário: foto quadrada à esquerda, quem conduz os projetos à direita.',
     campos: [img('imagem', 'Foto', 'quadrada'), ROTULO, TITULO, a('texto', 'Texto', 1800), t('nomes', 'Nomes', 120, { dica: 'Linha em maiúsculas sob o texto' })],
     exemplo: { rotulo: 'Autoria', titulo: 'Os Arquitetos', texto: 'Cid Clementino e Nathalia Linhares conduzem pessoalmente cada projeto.', nomes: 'CID CLEMENTINO · NATHALIA LINHARES' },
     desenhar(d, ctx) {
       return `<section id="equipe"><div class="lp-moldura lp-lado-a-lado">
-        <div class="lp-autoria-foto">${comFitas(imagemOu(d.imagem, ctx, d.nomes || 'Foto', 'p11', d.nomes))}</div>
-        <div>${cabecalho(d)}${d.nomes ? `<div class="lp-nomes">${esc(d.nomes)}</div>` : ''}</div>
+        <div class="lp-autoria-foto">${imagemOu(d.imagem, ctx, d.nomes || 'Foto', 'p11', d.nomes)}</div>
+        <div>${cabecalho(d, { empilhado: true })}${d.nomes ? `<div class="lp-nomes" data-estilo="rotulo">${esc(d.nomes)}</div>` : ''}</div>
       </div></section>`;
     },
   },
   {
-    id: 'numeros', nome: 'Números', grupo: 'Fundo ardósia', escuro: true,
-    desc: 'Sobre ardósia: caixa areia com até quatro números grandes e a legenda de cada um.',
+    id: 'numeros', nome: 'Números', grupo: 'Esquema secundário', escuro: true,
+    desc: 'No esquema secundário: até quatro números grandes e a legenda de cada um.',
     campos: [lista('itens', 'Números', [t('valor', 'Número', 24), t('legenda', 'Legenda', 60)], { min: 1, max: 4, rotuloItem: 'Número' })],
     exemplo: { itens: [{ valor: '+100.000 m²', legenda: 'de arquitetura projetada' }, { valor: '+50 projetos', legenda: 'entregues' }, { valor: '5 anos', legenda: 'de atuação contínua' }] },
     desenhar(d) {
       const itens = d.itens || [];
-      return `<section><div class="lp-moldura"><div class="lp-numeros" style="--n:${Math.max(1, itens.length)}">${itens.map((x) => `<div class="lp-numero"><b>${esc(x.valor)}</b><span>${esc(x.legenda)}</span></div>`).join('')}</div></div></section>`;
+      return `<section><div class="lp-moldura"><div class="lp-numeros" style="--n:${Math.max(1, itens.length)}">${itens.map((x) => `<div class="lp-numero"><b data-estilo="titulo-secao" style="display:block">${numero(x.valor)}</b><span>${esc(x.legenda)}</span></div>`).join('')}</div></div></section>`;
     },
   },
   {
-    id: 'chamada-final', nome: 'Chamada final', grupo: 'Fundo ardósia', escuro: true,
-    desc: 'Sobre ardósia, centrada: rótulo, título, texto e os botões de contato.',
+    id: 'chamada-final', nome: 'Chamada final', grupo: 'Esquema secundário', escuro: true,
+    desc: 'No esquema secundário: rótulo, título, texto e os botões de contato.',
     campos: [ROTULO, TITULO, TEXTO, t('chamada', 'Texto do botão principal', 40, { dica: 'Vazio = o texto da página' })],
     exemplo: { rotulo: 'Comece agora', titulo: 'Vamos começar seu projeto?', texto: 'Preencha o formulário e retornaremos em até 1 dia útil.' },
     desenhar(d, ctx) {
-      return `<section id="contato" class="lp-final"><div class="lp-moldura lp-centro">${cabecalho(d)}${botoes(ctx, { centro: true, texto: d.chamada })}</div></section>`;
+      return `<section id="contato" class="lp-final"><div class="lp-moldura">${cabecalho(d, { empilhado: true })}${botoes(ctx, { texto: d.chamada, classe: 'fim-esq' })}</div></section>`;
     },
   },
 ];
 
 export const tipoDe = (id) => TIPOS.find((x) => x.id === id);
-export const GRUPOS = ['Topo', 'Texto', 'Imagens', 'Fundo ardósia'];
+export const GRUPOS = ['Topo', 'Texto', 'Imagens', 'Esquema secundário'];
 
 // página nova: os blocos escolhidos, com os campos vazios (botões ligados onde o tipo os oferece)
 export function vazioDe(tipo) {
@@ -334,61 +381,57 @@ export function limparPagina(p) {
 
 // ---------------------------------------------------------------- desenho da página inteira
 
-// moldura da marca: barra do Arquitetos (Roda + ODISSE + ARQUITETOS), rodapé ardósia com a assinatura, botão flutuante
-const barra = `<header class="lp-barra"><a class="lp-marca" href="/inicio/" aria-label="Odisse Arquitetos — início">
-  <i class="lp-selo" aria-hidden="true"></i><i class="lp-logotipo" aria-hidden="true"></i><span class="lp-nucleo">Arquitetos</span></a></header>`;
+// Cartão de serviço da página inicial (o site, a prévia e as miniaturas do painel usam o mesmo)
+export const cartaoServico = (p, imagem, alvo = '') => `<a href="${esc(p.link)}" class="lp-servico${imagem ? '' : ' sem-imagem'}"${alvo}>
+  ${imagem ? `<div class="lp-servico-fundo" style="background-image:url('${esc(imagem)}')"></div>` : ''}
+  <div class="lp-servico-txt"><h3 data-estilo="titulo-secao">${esc(p.titulo)}</h3>${p.texto ? `<p>${esc(p.texto)}</p>` : ''}<span class="lp-servico-cta" data-estilo="botao">${esc(p.chamada)} ${SETA}</span></div></a>`;
 
-const rodape = `<footer class="lp-rodape"><div class="lp-moldura lp-centro">
-  <div class="lp-lema">Creative <i class="ponto-sep" aria-hidden="true"></i> Reserve</div>
-  <i class="lp-assinatura" role="img" aria-label="Odisse, Estúdio de Arquitetura e Design"></i>
-  <div class="lp-rodape-cidade">João Pessoa, PB. Atendimento em todo o Brasil.</div>
-  <nav class="lp-rodape-links" aria-label="Canais do Odisse">
-    <a href="https://www.odisse.com.br/" target="_blank" rel="noopener">odisse.com.br</a>
-    <a href="https://www.instagram.com/odisseestudio/" target="_blank" rel="noopener">Instagram</a>
-    <a href="https://www.tiktok.com/@odisse.estudio" target="_blank" rel="noopener">TikTok</a>
-    <a href="https://www.youtube.com/@odisseestudio" target="_blank" rel="noopener">YouTube</a>
-    <a href="https://odisse.substack.com/" target="_blank" rel="noopener">Substack</a>
-  </nav>
+// barra: o logo principal do Arquitetos; enquanto ele não existe, a Roda e o logo principal do Estúdio
+const barra = () => `<header class="lp-barra"><a class="lp-marca" href="/inicio/" aria-label="Odisse Arquitetos, início">
+  ${marca.logo.proprio ? '' : pecaDaMarca('selo', 'lp-selo')}${pecaDaMarca('logo', 'lp-logo')}${marca.logo.proprio ? '' : '<span data-estilo="rotulo">Arquitetos</span>'}</a></header>`;
+
+// rodapé: a assinatura vertical e os contatos, tudo da marca
+const rodape = () => `<footer class="lp-rodape" data-esquema="${marca.secundario}"><div class="lp-moldura">
+  <div class="lp-rodape__topo"><a href="https://www.odisse.com.br/" aria-label="odisse.com.br">${pecaDaMarca('assinatura', 'lp-assinatura', esc(marca.nome))}</a>
+    <dl class="lp-rodape__ficha">
+      <div><dt data-estilo="apoio">Contato</dt><dd><a href="mailto:${esc(marca.email)}">${esc(marca.email)}</a>${marca.whatsapp ? `<a href="${esc(marca.whatsapp)}" target="_blank" rel="noopener">${esc(marca.telefone)}</a>` : esc(marca.telefone)}</dd></div>
+      <div><dt data-estilo="apoio">Endereço</dt><dd>${marca.endereco.map(esc).join('<br>')}</dd></div>
+      <div><dt data-estilo="apoio">Redes sociais</dt><dd>${marca.redes.map(([nome, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(nome)}</a>`).join('')}</dd></div>
+    </dl></div>
+  <p class="lp-rodape__creditos" data-estilo="apoio"><span>Atendimento em todo o Brasil</span><a href="https://www.odisse.com.br/">odisse.com.br</a><a href="https://www.odisse.com.br/privacidade">Privacidade</a></p>
 </div></footer>`;
 
-const flutuante = `<a href="${WHATSAPP}" class="lp-flutuante" target="_blank" rel="noopener">${ZAP}Falar no WhatsApp</a>`;
+const flutuante = () => (marca.whatsapp ? `<a href="${esc(marca.whatsapp)}" class="lp-flutuante" data-estilo="botao" target="_blank" rel="noopener">${ZAP}<span>Falar no WhatsApp</span></a>` : '');
 
-// um bloco só (Biblioteca de blocos, miniaturas do painel)
+// tudo sai dentro do esquema principal do Arquitetos
+const corpo = (html) => `<div class="lp-corpo" data-esquema="${marca.principal}" data-estilo="corpo">${html}</div>`;
+const faixa = (html) => `<div class="lp-faixa" data-esquema="${marca.secundario}">${html}</div>`;
+
+// um módulo só (Biblioteca de módulos, miniaturas do painel)
 export function desenharBloco(bloco, ctx) {
   const tipo = tipoDe(bloco.tipo);
   if (!tipo) return '';
   const html = tipo.desenhar(bloco.dados || {}, ctx);
-  if (tipo.topo) return `<div class="lp-tela${tipo.id === 'abertura-servicos' ? ' clara' : ''}">${barra}${html}</div>`;
-  return tipo.escuro ? `<div class="lp-faixa-escura">${html}</div>` : html;
+  if (tipo.topo) return corpo(`<div class="lp-tela${tipo.id === 'abertura-servicos' ? ' clara' : ''}">${barra()}${html}</div>`);
+  return corpo(tipo.escuro ? faixa(html) : html);
 }
 
-// página inteira: barra + topo (primeira tela), blocos separados por filete, blocos escuros juntos numa faixa só, rodapé
+// página inteira: barra + topo (primeira tela), módulos, os do esquema secundário juntos numa faixa só, rodapé
 export function desenharPagina(pagina, { api = '', vazias = false } = {}) {
   const ctx = { pagina, api, vazias };
   const blocos = (pagina.blocos || []).filter((b) => tipoDe(b.tipo));
-  let html = '';
-  let i = 0;
-  const primeiro = blocos[0] && tipoDe(blocos[0].tipo);
-  if (primeiro?.topo) {
-    html += `<div class="lp-tela${primeiro.id === 'abertura-servicos' ? ' clara' : ''}">${barra}${primeiro.desenhar(blocos[0].dados, ctx)}</div>`;
-    i = 1;
-  } else {
-    html += barra;
+  const topo = blocos[0] && tipoDe(blocos[0].tipo).topo ? blocos.shift() : null;
+  let html = topo ? `<div class="lp-tela${topo.tipo === 'abertura-servicos' ? ' clara' : ''}">${barra()}${tipoDe(topo.tipo).desenhar(topo.dados, ctx)}</div>` : barra();
+  let juntos = ''; // módulos seguidos do esquema secundário
+  const fechar = () => { if (juntos) html += faixa(juntos); juntos = ''; };
+  for (const b of blocos) {
+    const tipo = tipoDe(b.tipo);
+    if (tipo.topo) continue; // só o primeiro módulo pode ser de topo
+    if (tipo.escuro) juntos += tipo.desenhar(b.dados, ctx);
+    else { fechar(); html += tipo.desenhar(b.dados, ctx); }
   }
-  let escuro = false;
-  let antes = i > 0; // já há um bloco acima (o de topo)
-  for (; i < blocos.length; i++) {
-    const tipo = tipoDe(blocos[i].tipo);
-    if (tipo.topo) continue; // só o primeiro bloco pode ser de topo
-    const bEsc = !!tipo.escuro;
-    if (bEsc && !escuro) { html += `${antes ? '<hr class="lp-filete">' : ''}<div class="lp-faixa-escura">`; escuro = true; }
-    else if (!bEsc && escuro) { html += '</div><hr class="lp-filete">'; escuro = false; }
-    else if (antes) html += `<hr class="lp-filete${escuro ? ' claro' : ''}">`;
-    html += tipo.desenhar(blocos[i].dados, ctx);
-    antes = true;
-  }
-  if (escuro) html += '</div>';
-  return html + rodape + flutuante;
+  fechar();
+  return corpo(html + rodape() + flutuante());
 }
 
 // FAQ para o Google (schema.org), a partir dos blocos de perguntas

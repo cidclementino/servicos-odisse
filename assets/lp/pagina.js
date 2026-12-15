@@ -5,7 +5,7 @@
 // ?previa mostra o rascunho (com a senha guardada neste endereço). Desde 24/11/2026 o painel mora no Universo
 // (universo.odisse.com.br/catalogo/) e desenha a prévia ele mesmo; este caminho fica para quem ainda tem a senha aqui.
 
-import { desenharPagina, faqLd, esc } from './blocos.js';
+import { desenharPagina, faqLd, esc, cartaoServico, marca, aplicarMarca, MARCA } from './blocos.js';
 
 const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const API = LOCAL ? `http://${location.hostname}:8787` : (window.Odisse?.API || 'https://servicos-odisse.reservaprojectbasework.workers.dev');
@@ -27,10 +27,12 @@ function meta(nome, valor) {
 
 function mostrar(pagina) {
   if (!pagina || !Array.isArray(pagina.blocos)) return;
-  const assinatura = JSON.stringify(pagina);
+  const assinatura = JSON.stringify([pagina, marca]);
   if (assinatura === mostrado) return;
   mostrado = assinatura;
   raiz.classList.remove('lp-carregando');
+  document.body.dataset.esquema = marca.principal;
+  meta('theme-color', getComputedStyle(document.body).backgroundColor);
   raiz.innerHTML = (previa ? '<div class="lp-aviso-previa">Prévia do rascunho — ainda não publicado</div>' : '') + desenharPagina(pagina, { api: API });
   if (pagina.titulo) document.title = pagina.titulo;
   if (pagina.descricao) meta('description', pagina.descricao);
@@ -42,7 +44,7 @@ function mostrar(pagina) {
     document.head.appendChild(s);
   }
   gridServicos();
-  pontos.atualizar();
+  flutuante();
 }
 
 // ---------------------------------------------------------------- grid de serviços (bloco Abertura com serviços)
@@ -53,17 +55,9 @@ let gridPedido = false;
 function desenharGrid() {
   const el = raiz.querySelector('[data-grid-servicos]');
   if (!el || !produtosGrid?.length) return;
-  el.innerHTML = produtosGrid.map((p) => {
-    const u = p.imagem?.url || '';
-    const alvo = p.externo ? ' target="_blank" rel="noopener"' : '';
-    return `<a href="${esc(p.link)}" class="lp-servico${u ? '' : ' sem-imagem'}"${alvo}>
-      ${u ? `<div class="lp-servico-fundo" style="background-image:url('${esc(u)}')"></div>` : ''}
-      <div class="lp-servico-veu"></div>
-      <div class="lp-servico-txt"><h3>${esc(p.titulo)}</h3>${p.texto ? `<p>${esc(p.texto)}</p>` : ''}<span class="lp-servico-cta">${esc(p.chamada)} <span class="seta">→</span></span></div></a>`;
-  }).join('');
+  el.innerHTML = produtosGrid.map((p) => cartaoServico(p, p.imagem?.url || '', p.externo ? ' target="_blank" rel="noopener"' : '')).join('');
   el.classList.toggle('muitos', produtosGrid.length > 4);
   el.style.setProperty('--colunas', Math.min(produtosGrid.length, 4));
-  pontos.atualizar();
 }
 
 function gridServicos() {
@@ -82,46 +76,30 @@ function gridServicos() {
     .catch(() => { /* fica a última cópia */ });
 }
 
-// ---------------------------------------------------------------- pontos laterais (claros sobre imagem ou fundo escuro)
-const pontos = (() => {
-  let els = [];
-  let pendente = false;
-  function escuroSob(x, y) {
-    for (const el of document.elementsFromPoint(x, y)) {
-      if (el.classList?.contains('pontos') || el.classList?.contains('ponto')) continue;
-      if (el.tagName === 'IMG' && el.complete && el.naturalWidth) return true;
-      const cs = getComputedStyle(el);
-      if (cs.backgroundImage && cs.backgroundImage !== 'none' && /url\(/.test(cs.backgroundImage)) return true;
-      const m = cs.backgroundColor.match(/[\d.]+/g);
-      if (!m) continue;
-      const v = m.map(Number);
-      if (v.length > 3 && v[3] === 0) continue;
-      return (0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]) / 255 < 0.5;
-    }
-    return false;
-  }
-  function atualizar() {
-    if (!els.length) {
-      const w = document.createElement('div');
-      w.className = 'pontos'; w.setAttribute('aria-hidden', 'true');
-      w.innerHTML = ['e1', 'e2', 'e3', 'd1', 'd2', 'd3'].map((p) => `<span class="ponto ${p}"></span>`).join('');
-      document.body.appendChild(w);
-      els = [...w.children];
-      addEventListener('scroll', atualizar, { passive: true });
-      addEventListener('resize', atualizar, { passive: true });
-    }
-    if (pendente) return;
-    pendente = true;
-    requestAnimationFrame(() => {
-      pendente = false;
-      for (const p of els) {
-        const r = p.getBoundingClientRect();
-        p.classList.toggle('claro', escuroSob(r.left + r.width / 2, r.top + r.height / 2));
-      }
-    });
-  }
-  return { atualizar };
-})();
+// ---------------------------------------------------------------- WhatsApp flutuante
+// some enquanto houver outro botão de contato na tela (na abertura, no fim dos módulos) ou o rodapé
+let vigia = null;
+function flutuante() {
+  const bt = raiz.querySelector('.lp-flutuante');
+  vigia?.disconnect();
+  if (!bt || !('IntersectionObserver' in window)) return;
+  const avista = new Set();
+  vigia = new IntersectionObserver((es) => {
+    for (const e of es) avista[e.isIntersecting ? 'add' : 'delete'](e.target);
+    bt.classList.toggle('escondido', avista.size > 0);
+  });
+  raiz.querySelectorAll('.lp-botoes, .lp-rodape').forEach((x) => vigia.observe(x));
+}
+
+// ---------------------------------------------------------------- marca: a última cópia na hora, a nova por baixo
+const CHAVE_MARCA = 'lp:marca';
+function usarMarca(d) { try { aplicarMarca(d); return true; } catch (e) { console.warn('marca:', e); return false; } }
+async function marcaNova() {
+  const r = await fetch(`${MARCA}/odisse.json`);
+  if (!r.ok) throw new Error(`marca: erro ${r.status}`);
+  const d = await r.json();
+  if (usarMarca(d)) guardar(CHAVE_MARCA, d);
+}
 
 // ---------------------------------------------------------------- carga
 
@@ -142,7 +120,10 @@ async function daApi() {
 }
 
 (async function iniciar() {
-  if (!slug) { raiz.innerHTML = '<p style="padding:48px">Página não informada.</p>'; return; }
+  if (!slug) { raiz.innerHTML = '<p style="padding:48px" data-estilo="corpo">Página não informada.</p>'; return; }
+  const guardada = ler(CHAVE_MARCA);
+  if (guardada) usarMarca(guardada);
+  const pedidoMarca = marcaNova().catch(() => { /* fica a última cópia, ou a reserva */ });
   if (!previa) mostrar(ler(CHAVE));
   const pedido = daApi();
   if (!mostrado) {
@@ -151,11 +132,16 @@ async function daApi() {
   }
   try {
     const p = await pedido;
+    if (!guardada) await Promise.race([pedidoMarca, new Promise((ok) => setTimeout(ok, 1500))]);
     if (!previa) guardar(CHAVE, p);
     mostrar(p);
   } catch (e) {
-    if (previa) { raiz.innerHTML = `<p style="padding:48px;font:15px/1.5 Inter,sans-serif">${esc(e.message)}</p>`; return; }
+    if (previa) { raiz.innerHTML = `<p style="padding:48px" data-estilo="corpo">${esc(e.message)}</p>`; return; }
     if (!mostrado) mostrar(reserva());
-    if (!mostrado) raiz.innerHTML = '<p style="padding:48px">Não consegui carregar esta página. Tente de novo em instantes.</p>';
+    if (!mostrado) raiz.innerHTML = '<p style="padding:48px" data-estilo="corpo">Não consegui carregar esta página. Tente de novo em instantes.</p>';
   }
+  // a marca que chegou depois (ou mudou desde a última visita) redesenha a página; sem mudança, nada acontece
+  await pedidoMarca;
+  const atual = previa ? null : ler(CHAVE) || reserva();
+  if (mostrado && atual) mostrar(atual);
 })();
