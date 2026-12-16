@@ -171,17 +171,14 @@ export const TIPOS = [
   },
   {
     id: 'abertura-servicos', nome: 'Abertura com serviços', grupo: 'Topo', topo: true, unico: true,
-    desc: 'Primeira tela da página inicial: título e texto curtos e, abaixo, os cartões dos serviços no ar (vêm do Catálogo).',
-    campos: [t('titulo', 'Título', 160), a('texto', 'Texto', 400)],
-    exemplo: { titulo: 'Escolha o serviço certo pra você.', texto: 'Escolha abaixo o tipo de projeto mais próximo do seu momento.' },
+    desc: 'Primeira tela da página inicial: o título e os cartões dos serviços no ar (vêm do Catálogo), com o nome dentro da imagem.',
+    campos: [t('titulo', 'Título', 160)],
+    exemplo: { titulo: 'Escolha o serviço certo pra você.' },
     desenhar(d) {
-      return `<section class="lp-hub">
-        <div class="lp-moldura"><div class="lp-cab">
-          <h1 class="lp-titulo" data-estilo="titulo-pagina">${linha(d.titulo)}</h1>
-          ${d.texto ? `<div class="lp-texto lp-hub-texto">${paras(d.texto)}</div>` : ''}
-        </div></div>
-      </section>
-      <section class="lp-hub-cartoes"><div class="lp-moldura"><div class="lp-grade-servicos" data-grid-servicos></div></div></section>`;
+      return `<section class="lp-hub"><div class="lp-moldura">
+        <h1 data-estilo="titulo-pagina">${linha(d.titulo)}</h1>
+        <div class="lp-grade-servicos" data-grid-servicos></div>
+      </div></section>`;
     },
   },
   {
@@ -383,7 +380,7 @@ export function limparPagina(p) {
 
 // Cartão de serviço da página inicial (o site, a prévia e as miniaturas do painel usam o mesmo)
 export const cartaoServico = (p, imagem, alvo = '') => `<a href="${esc(p.link)}" class="lp-servico${imagem ? '' : ' sem-imagem'}"${alvo}>
-  ${imagem ? `<div class="lp-servico-fundo" style="background-image:url('${esc(imagem)}')"></div>` : ''}
+  <div class="lp-servico-fundo"${imagem ? ` style="background-image:url('${esc(imagem)}')"` : ''}></div>
   <div class="lp-servico-txt"><h3 data-estilo="titulo-secao">${esc(p.titulo)}</h3>${p.texto ? `<p>${esc(p.texto)}</p>` : ''}<span class="lp-servico-cta" data-estilo="botao">${esc(p.chamada)} ${SETA}</span></div></a>`;
 
 // barra: só o logo principal (o do Arquitetos, quando existir; até lá, o do Estúdio)
@@ -411,7 +408,7 @@ export function desenharBloco(bloco, ctx) {
   const tipo = tipoDe(bloco.tipo);
   if (!tipo) return '';
   const html = tipo.desenhar(bloco.dados || {}, ctx);
-  if (tipo.topo) return corpo(`<div class="lp-tela${tipo.id === 'abertura-servicos' ? ' clara' : ''}">${barra()}${html}</div>`);
+  if (tipo.topo) return corpo(`<div class="lp-tela">${barra()}${html}</div>`);
   return corpo(tipo.escuro ? faixa(html) : html);
 }
 
@@ -420,7 +417,7 @@ export function desenharPagina(pagina, { api = '', vazias = false } = {}) {
   const ctx = { pagina, api, vazias };
   const blocos = (pagina.blocos || []).filter((b) => tipoDe(b.tipo));
   const topo = blocos[0] && tipoDe(blocos[0].tipo).topo ? blocos.shift() : null;
-  let html = topo ? `<div class="lp-tela${topo.tipo === 'abertura-servicos' ? ' clara' : ''}">${barra()}${tipoDe(topo.tipo).desenhar(topo.dados, ctx)}</div>` : barra();
+  let html = topo ? `<div class="lp-tela">${barra()}${tipoDe(topo.tipo).desenhar(topo.dados, ctx)}</div>` : barra();
   let juntos = ''; // módulos seguidos do esquema secundário
   const fechar = () => { if (juntos) html += faixa(juntos); juntos = ''; };
   for (const b of blocos) {

@@ -32,7 +32,6 @@ body.lp[data-esquema] { background: var(--fundo); }
 
 /* ---------------------------------------------------------------- barra e logo */
 .lp-tela { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; position: relative; }
-.lp-tela.clara { min-height: 0; }
 .lp-barra { display: flex; align-items: center; flex-shrink: 0; min-height: 62px; padding: 0 var(--lp-margem); }
 .lp-marca { display: inline-flex; align-items: center; text-decoration: none; }
 /* uma peça da marca de uma cor: o arquivo vem em --peca, a proporção em --prop, e a forma toma a cor do texto */
@@ -73,28 +72,29 @@ body.lp[data-esquema] { background: var(--fundo); }
 .lp-prova { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 24px 0 32px; }
 .lp-nota { margin-top: 14px; color: var(--texto-secundario); }
 
-/* ---------------------------------------------------------------- abertura com serviços (página inicial) */
-.lp-hub { padding: clamp(32px, 5vw, 72px) 0 0 !important; }
-.lp-hub-texto { max-width: 40em; }
-.lp-hub-cartoes { padding: clamp(32px, 4vw, 56px) 0 0 !important; }
-.lp-grade-servicos { display: grid; grid-template-columns: repeat(var(--colunas, 3), minmax(0, 1fr)); gap: clamp(32px, 3vw, 48px) clamp(16px, 2vw, 32px); }
-.lp-grade-servicos:empty { min-height: 60vh; }
+/* ---------------------------------------------------------------- abertura com serviços (página inicial)
+   título e cartões dividem a primeira tela; o nome do serviço fica dentro da imagem, na base */
+.lp-hub { flex: 1; display: flex; padding: 26px 0 clamp(24px, 4vw, 58px) !important; }
+.lp-hub > .lp-moldura { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: clamp(24px, 2.4vw, 32px); }
+.lp-hub h1, .lp-servico h3 { line-height: 1.25; text-wrap: balance; overflow-wrap: break-word; } /* em caixa alta, Ç e Ê de linhas vizinhas não se tocam */
+.lp-grade-servicos { flex: 1; display: grid; grid-template-columns: repeat(var(--colunas, 2), minmax(0, 1fr)); grid-auto-rows: minmax(clamp(380px, 40vw, 520px), 1fr); gap: 8px; }
 .lp-grade-servicos.muitos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.lp-servico { display: block; text-decoration: none; }
-.lp-servico-veu { display: none; }
-.lp-servico-fundo { aspect-ratio: 4 / 3; background: var(--superficie) center / cover no-repeat; }
-.lp-servico.sem-imagem::before { content: ''; display: block; aspect-ratio: 4 / 3; background: var(--superficie); }
-.lp-servico-txt { padding-top: 16px; }
-.lp-servico-txt p { margin-top: 4px; max-width: 34em; }
-.lp-servico-cta { display: inline-block; margin-top: 12px; }
-.lp-servico:hover h3, .lp-servico:hover .lp-servico-cta { text-decoration: underline; text-decoration-color: var(--acento); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.lp-servico { position: relative; overflow: hidden; display: flex; align-items: flex-end; background: var(--superficie); text-decoration: none; }
+.lp .lp-servico { color: var(--fundo); }
+.lp-servico .lp-servico-fundo { position: absolute; inset: 0; background: center / cover no-repeat; }
+.lp-servico-fundo::before { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, var(--sobreposicao) 0%, var(--sobreposicao) 22%, transparent 66%); }
+.lp-servico-txt { position: relative; width: 100%; padding: 0 clamp(22px, 2.8vw, 40px) clamp(24px, 2.8vw, 40px); }
+.lp-servico-txt p { margin-top: 6px; max-width: 34em; }
+.lp-servico-cta { display: inline-block; margin-top: 14px; }
+.lp-servico:hover .lp-servico-cta, .lp-servico:focus-visible .lp-servico-cta { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.lp .lp-servico:focus-visible { outline-offset: 2px; }
 
 /* ---------------------------------------------------------------- imagens: os pontos nos cantos, como nas publicações
    (10 px a 20 px do canto numa imagem de 1080, na cor do fundo do esquema; mínimo de 4 px) */
 .lp-foto, .lp-servico-fundo { position: relative; overflow: hidden; container-type: inline-size; }
 .lp-foto { background: var(--superficie); }
 .lp-foto img { width: 100%; height: 100%; object-fit: cover; }
-.lp-foto:not(.vazia)::after, .lp-servico-fundo::after { content: ''; position: absolute; pointer-events: none; --p: max(4px, .93cqw); inset: max(8px, 1.85cqw);
+.lp-foto:not(.vazia)::after, .lp-servico:not(.sem-imagem) .lp-servico-fundo::after { content: ''; position: absolute; pointer-events: none; --p: max(4px, .93cqw); inset: max(8px, 1.85cqw);
   --g: radial-gradient(circle closest-side, var(--fundo) calc(100% - .5px), transparent);
   background: var(--g) 0 0, var(--g) 100% 0, var(--g) 0 100%, var(--g) 100% 100%; background-size: var(--p) var(--p); background-repeat: no-repeat; }
 .lp-foto.desenho::after { display: none; } /* desenhos técnicos têm fundo claro: os pontos sumiriam neles */
@@ -191,6 +191,9 @@ body.lp[data-esquema] { background: var(--fundo); }
   .lp-numeros { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .lp-numero { padding: 14px 0 18px; }
   .lp-abertura-veu { background: var(--sobreposicao); }
+  .lp-hub { padding-top: 10px !important; }
+  .lp-grade-servicos, .lp-grade-servicos.muitos { grid-auto-rows: minmax(260px, 1fr); }
+  .lp-servico-txt p { display: none; }
   .lp-botoes { flex-direction: column; align-items: stretch; }
   .lp-escopo-foto { aspect-ratio: 2 / 1; }
   .lp-escopo-foto img { object-position: right; }

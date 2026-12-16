@@ -13,7 +13,7 @@ levando para cá com os parâmetros dos anúncios (`gclid`, `utm_*`) preservados
 
 - **Painel:** desde 24/11/2026 mora no Universo, em `universo.odisse.com.br/catalogo/` (repo universo-odisse, pasta `catalogo/`; senha da equipe, a mesma de `SERVICOS_SENHA`). `servicos.odisse.com.br/painel/` só redireciona para lá. A biblioteca de módulos (`assets/lp/`) continua aqui e o painel a importa deste site. Lista todos os serviços e produtos do Odisse — no ar, em desenvolvimento, a desenvolver, pausados, arquivados —, com trilho (cliente final, corretores, construtoras e incorporadoras, escritórios) e degrau (entrada, pago leve, contrato).
 - **Página inicial:** abre direto na raiz (`/`, sem redirecionamento). `/inicio/` continua abrindo a mesma página, para links e anúncios antigos, com a canônica apontando para a raiz.
-- **Grid da página inicial:** mostra os produtos **no ar** e marcados para o site, na ordem do catálogo (`assets/servicos.js`). Se a API não responder, ficam os cartões do `_data/inicio_conteudo.yml`.
+- **Grid da página inicial:** mostra os produtos **no ar** e marcados para o site, na ordem do catálogo (`assets/servicos.js`). O título e os cartões dividem a primeira tela, com o nome do serviço dentro da imagem (módulo Abertura com serviços, que só tem o campo Título).
 - **API:** Worker `servicos-odisse` (`worker/`, KV `SERVICOS_ODISSE`), publicado pelo workflow "Publicar API" a cada mudança em `worker/`. Secrets do repositório: `CLOUDFLARE_API_TOKEN` (token `odisse-servicos`, Workers + KV), `CLOUDFLARE_ACCOUNT_ID`, `SERVICOS_SENHA`.
 
 ## Landing pages em módulos (20/11/2026)
