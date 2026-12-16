@@ -386,9 +386,8 @@ export const cartaoServico = (p, imagem, alvo = '') => `<a href="${esc(p.link)}"
   ${imagem ? `<div class="lp-servico-fundo" style="background-image:url('${esc(imagem)}')"></div>` : ''}
   <div class="lp-servico-txt"><h3 data-estilo="titulo-secao">${esc(p.titulo)}</h3>${p.texto ? `<p>${esc(p.texto)}</p>` : ''}<span class="lp-servico-cta" data-estilo="botao">${esc(p.chamada)} ${SETA}</span></div></a>`;
 
-// barra: o logo principal do Arquitetos; enquanto ele não existe, a Roda e o logo principal do Estúdio
-const barra = () => `<header class="lp-barra"><a class="lp-marca" href="/inicio/" aria-label="Odisse Arquitetos, início">
-  ${marca.logo.proprio ? '' : pecaDaMarca('selo', 'lp-selo')}${pecaDaMarca('logo', 'lp-logo')}${marca.logo.proprio ? '' : '<span data-estilo="rotulo">Arquitetos</span>'}</a></header>`;
+// barra: só o logo principal (o do Arquitetos, quando existir; até lá, o do Estúdio)
+const barra = () => `<header class="lp-barra"><a class="lp-marca" href="/" aria-label="Odisse, início">${pecaDaMarca('logo', 'lp-logo')}</a></header>`;
 
 // rodapé: a assinatura vertical e os contatos, tudo da marca
 const rodape = () => `<footer class="lp-rodape" data-esquema="${marca.secundario}"><div class="lp-moldura">

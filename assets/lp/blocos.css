@@ -34,11 +34,10 @@ body.lp[data-esquema] { background: var(--fundo); }
 .lp-tela { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; position: relative; }
 .lp-tela.clara { min-height: 0; }
 .lp-barra { display: flex; align-items: center; flex-shrink: 0; min-height: 62px; padding: 0 var(--lp-margem); }
-.lp-marca { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; }
+.lp-marca { display: inline-flex; align-items: center; text-decoration: none; }
 /* uma peça da marca de uma cor: o arquivo vem em --peca, a proporção em --prop, e a forma toma a cor do texto */
 .lp-peca { display: block; flex: none; height: var(--alt); aspect-ratio: var(--prop, 1); background: currentColor;
   -webkit-mask: var(--peca) left center / contain no-repeat; mask: var(--peca) left center / contain no-repeat; }
-.lp-barra .lp-selo { --alt: 28px; }
 .lp-barra .lp-logo { --alt: 19px; }
 
 /* ---------------------------------------------------------------- cabeçalho das seções: título à esquerda, texto à direita */

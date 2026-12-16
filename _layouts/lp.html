@@ -6,7 +6,7 @@
 {%- assign reserva = site.data.paginas[page.pagina] %}
 <title>{{ reserva.titulo | default: page.title | default: "Odisse Arquitetos" }}</title>
 <meta name="description" content="{{ reserva.descricao | default: page.description | escape }}">
-{% if page.noindex %}<meta name="robots" content="noindex">{% else %}<link rel="canonical" href="https://servicos.odisse.com.br{{ page.url }}">{% endif %}
+{% if page.noindex %}<meta name="robots" content="noindex">{% else %}<link rel="canonical" href="https://servicos.odisse.com.br{{ page.canonico | default: page.url }}">{% endif %}
 <link rel="icon" href="https://marca.odisse.com.br/favicon/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="https://marca.odisse.com.br/favicon/favicon-32x32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="https://marca.odisse.com.br/favicon/apple-touch-icon.png">
