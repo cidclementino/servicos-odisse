@@ -25,7 +25,6 @@ export const MARCA = 'https://marca.odisse.com.br';
 // lerMarca() troca pelos de verdade.
 export const marca = {
   principal: 'branco', secundario: 'azul',
-  selo: { arquivo: 'selos/odisse-arquitetos.svg' },
   logo: { arquivo: 'logos/odisse-estudio-01.svg', proprio: false },      // logo principal
   assinatura: { arquivo: 'logos/odisse-estudio-05.svg', proprio: false }, // assinatura vertical
   nome: 'Odisse, Estúdio de Arquitetura e Design', email: 'contato@odisse.com.br', telefone: '+55 83 99122-3088', whatsapp: 'https://wa.me/5583991223088',
@@ -40,22 +39,52 @@ export function aplicarMarca(d) {
   const peca = (atribuicao) => {
     const de = (n) => n?.logos?.find((l) => l.atribuicao === atribuicao && l.mono);
     const propria = de(arq);
-    return propria ? { arquivo: propria.arquivo, proprio: true } : { arquivo: de(mae).arquivo, proprio: false };
+    const { arquivo } = propria || de(mae);
+    return { arquivo, proprio: !!propria, medida: d.medidas?.[arquivo] };
   };
   const e = d.endereco, c = d.contato;
   return Object.assign(marca, {
     principal: arq.esquemas?.principal || marca.principal, secundario: arq.esquemas?.secundario || marca.secundario,
-    selo: { arquivo: arq.selo.arquivo }, logo: peca('principal'), assinatura: peca('assinatura_vertical'),
+    logo: peca('principal'), assinatura: peca('assinatura_vertical'),
     nome: d.nome_completo, email: c.email, telefone: c.telefone, whatsapp: c.whatsapp_link || '',
     endereco: [e.logradouro, `${e.bairro}, ${e.cidade} – ${e.uf}`],
     redes: Object.entries(d.redes).filter(([k, u]) => REDES[k] && u).map(([k, u]) => [REDES[k], u]),
   });
 }
-export const lerMarca = () => fetch(`${MARCA}/odisse.json`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(aplicarMarca);
 
-// peça de uma cor, que toma a cor do texto
-const PROPORCAO = { logo: 4.6, assinatura: 2.1, selo: 1 };
-const pecaDaMarca = (qual, classe, rotulo = '') => `<i class="lp-peca ${classe}" style="--peca:url('${MARCA}/${marca[qual].arquivo}');--prop:${PROPORCAO[qual]}"${rotulo ? ` role="img" aria-label="${rotulo}"` : ' aria-hidden="true"'}></i>`;
+// A caixa do desenho dentro do arquivo: [viewBox (4 números), caixa (4 números)]. O logo pode vir com a prancheta inteira
+// em volta; a caixa (data-caixa, anotada pelo Universo no envio) diz onde está o desenho. Sem ela, vale o viewBox.
+export function medirSvg(svg) {
+  const abre = (String(svg).match(/<svg\b[^>]*>/i) || [''])[0];
+  const ler = (k) => ((abre.match(new RegExp(`\\s${k}\\s*=\\s*"([^"]+)"`, 'i')) || [])[1] || '').trim().split(/[\s,]+/).map(Number);
+  const bom = (m) => m.length === 4 && m.every(Number.isFinite) && m[2] > 0 && m[3] > 0;
+  const vb = ler('viewBox'), caixa = ler('data-caixa');
+  return bom(vb) ? [...vb, ...(bom(caixa) ? caixa : vb)] : null;
+}
+// odisse.json + as medidas das duas peças usadas aqui (logo principal e assinatura vertical)
+export async function buscarMarca() {
+  const pegar = async (c) => { const r = await fetch(`${MARCA}/${c}`); if (!r.ok) throw new Error(`marca: erro ${r.status}`); return r; };
+  const d = await (await pegar('odisse.json')).json();
+  aplicarMarca(d);
+  d.medidas = Object.fromEntries(await Promise.all([marca.logo.arquivo, marca.assinatura.arquivo]
+    .map(async (arq) => [arq, await pegar(arq).then((r) => r.text()).then(medirSvg).catch(() => null)])));
+  return d;
+}
+export const lerMarca = () => buscarMarca().then(aplicarMarca);
+
+// peça de uma cor, que toma a cor do texto. A altura pedida no CSS é a do desenho, não a do arquivo: a máscara é ampliada e
+// deslocada até o desenho preencher a peça. Sem medida (marca fora do ar), o arquivo inteiro, na proporção de reserva.
+const PROPORCAO = { logo: 5.49, assinatura: 2.1 };
+function pecaDaMarca(qual, classe, rotulo = '') {
+  const { arquivo, medida } = marca[qual];
+  let caixa = `--prop:${PROPORCAO[qual]}`;
+  if (medida) {
+    const [X, Y, L, A, x, y, l, a] = medida, n = (v) => +v.toFixed(3);
+    const pos = (folga, total, parte) => (Math.abs(total - parte) < 0.01 ? 0 : n((folga / (total - parte)) * 100));
+    caixa = `--prop:${n(l / a)};--tam:${n((L / l) * 100)}% ${n((A / a) * 100)}%;--pos:${pos(x - X, L, l)}% ${pos(y - Y, A, a)}%`;
+  }
+  return `<i class="lp-peca ${classe}" style="--peca:url('${MARCA}/${arquivo}');${caixa}"${rotulo ? ` role="img" aria-label="${rotulo}"` : ' aria-hidden="true"'}></i>`;
+}
 
 // ---------------------------------------------------------------- campos
 
@@ -143,28 +172,27 @@ function tituloAbertura(texto) {
 export const TIPOS = [
   {
     id: 'abertura', nome: 'Abertura', grupo: 'Topo', topo: true, unico: true,
-    desc: 'Primeira tela inteira: imagem de fundo, título, texto, números e os botões de contato.',
+    desc: 'Primeira tela inteira, no esquema secundário: imagem larga no topo e, abaixo, o título de um lado e o texto com os botões de contato do outro.',
     campos: [
-      img('imagem', 'Imagem de fundo', 'paisagem', { dica: 'Horizontal, a maior possível. Fica sob a Sobreposição da marca.' }),
-      t('titulo', 'Título', 160),
-      a('texto', 'Texto', 400),
-      lista('prova', 'Números', [t('valor', 'Número', 24), t('complemento', 'Complemento', 30)], { max: 3, rotuloItem: 'Número', dica: 'Linha curta sob o texto, ex.: +50 projetos · 5 anos de atuação' }),
+      img('imagem', 'Imagem', 'paisagem', { dica: 'Horizontal, com 2400 px ou mais de largura. Aparece limpa, sem véu.' }),
+      t('titulo', 'Título', 160, { dica: 'Com duas frases, a segunda vira subtítulo' }),
+      a('texto', 'Texto', 400, { dica: 'Não aparece no celular' }),
       t('nota', 'Nota sob os botões', 80),
     ],
-    exemplo: { titulo: 'Uma casa pensada pra ser sua.', texto: 'Rigor técnico, sensibilidade artística e leitura de contexto.', prova: [{ valor: '+100.000 m²', complemento: 'projetados' }, { valor: '+50 projetos', complemento: '' }, { valor: '5 anos', complemento: 'de atuação' }], nota: 'Resposta em até 1 dia útil.' },
+    exemplo: { titulo: 'Uma casa pensada pra ser sua.', texto: 'Rigor técnico, sensibilidade artística e leitura de contexto.', nota: 'Resposta em até 1 dia útil.' },
     desenhar(d, ctx) {
       const u = urlImagem(d.imagem, ctx.api);
-      const prova = (d.prova || []).filter((x) => x.valor || x.complemento)
-        .map((x) => `<span><b>${esc(x.valor)}</b>${x.complemento ? ` ${esc(x.complemento)}` : ''}</span>`).join('');
-      return `<section class="lp-abertura" data-esquema="${marca.secundario}">
-        <div class="lp-abertura-fundo${u ? '' : ' vazia'}"${u ? ` style="background-image:url('${esc(u)}')"` : ''}>${u ? '' : '<span data-estilo="apoio">Imagem de fundo</span>'}</div>
-        <div class="lp-abertura-veu"></div>
-        <div class="lp-moldura lp-abertura-conteudo">
-          ${tituloAbertura(d.titulo)}
-          ${d.texto ? `<div class="lp-abertura-texto">${paras(d.texto)}</div>` : ''}
-          <div class="lp-prova">${prova}</div>
-          ${botoes(ctx)}
-          ${d.nota ? `<div class="lp-nota" data-estilo="apoio">${esc(d.nota)}</div>` : ''}
+      return `<section class="lp-abertura">
+        <div class="lp-moldura">
+          <div class="lp-foto lp-abertura-foto${u ? '' : ' vazia'}">${u ? `<img src="${esc(u)}" alt="" fetchpriority="high" decoding="async">` : '<span data-estilo="apoio">Imagem</span>'}</div>
+          <div class="lp-abertura-base">
+            ${tituloAbertura(d.titulo)}
+            <div>
+              ${d.texto ? `<div class="lp-abertura-texto">${paras(d.texto)}</div>` : ''}
+              ${botoes(ctx)}
+              ${d.nota ? `<div class="lp-nota" data-estilo="apoio">${esc(d.nota)}</div>` : ''}
+            </div>
+          </div>
         </div>
       </section>`;
     },
@@ -401,6 +429,8 @@ const flutuante = () => (marca.whatsapp ? `<a href="${esc(marca.whatsapp)}" clas
 
 // tudo sai dentro do esquema principal do Arquitetos
 const corpo = (html) => `<div class="lp-corpo" data-esquema="${marca.principal}" data-estilo="corpo">${html}</div>`;
+// primeira tela: a barra e o módulo de topo; a Abertura vai no esquema secundário, com a barra junto
+const tela = (tipo, html) => `<div class="lp-tela"${tipo.id === 'abertura' ? ` data-esquema="${marca.secundario}"` : ''}>${barra()}${html}</div>`;
 const faixa = (html) => `<div class="lp-faixa" data-esquema="${marca.secundario}">${html}</div>`;
 
 // um módulo só (Biblioteca de módulos, miniaturas do painel)
@@ -408,7 +438,7 @@ export function desenharBloco(bloco, ctx) {
   const tipo = tipoDe(bloco.tipo);
   if (!tipo) return '';
   const html = tipo.desenhar(bloco.dados || {}, ctx);
-  if (tipo.topo) return corpo(`<div class="lp-tela">${barra()}${html}</div>`);
+  if (tipo.topo) return corpo(tela(tipo, html));
   return corpo(tipo.escuro ? faixa(html) : html);
 }
 
@@ -417,7 +447,7 @@ export function desenharPagina(pagina, { api = '', vazias = false } = {}) {
   const ctx = { pagina, api, vazias };
   const blocos = (pagina.blocos || []).filter((b) => tipoDe(b.tipo));
   const topo = blocos[0] && tipoDe(blocos[0].tipo).topo ? blocos.shift() : null;
-  let html = topo ? `<div class="lp-tela">${barra()}${tipoDe(topo.tipo).desenhar(topo.dados, ctx)}</div>` : barra();
+  let html = topo ? tela(tipoDe(topo.tipo), tipoDe(topo.tipo).desenhar(topo.dados, ctx)) : barra();
   let juntos = ''; // módulos seguidos do esquema secundário
   const fechar = () => { if (juntos) html += faixa(juntos); juntos = ''; };
   for (const b of blocos) {

@@ -5,7 +5,7 @@
 // ?previa mostra o rascunho (com a senha guardada neste endereço). Desde 24/11/2026 o painel mora no Universo
 // (universo.odisse.com.br/catalogo/) e desenha a prévia ele mesmo; este caminho fica para quem ainda tem a senha aqui.
 
-import { desenharPagina, faqLd, esc, cartaoServico, marca, aplicarMarca, MARCA } from './blocos.js';
+import { desenharPagina, faqLd, esc, cartaoServico, marca, aplicarMarca, buscarMarca } from './blocos.js';
 
 const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const API = LOCAL ? `http://${location.hostname}:8787` : (window.Odisse?.API || 'https://servicos-odisse.reservaprojectbasework.workers.dev');
@@ -96,9 +96,7 @@ function flutuante() {
 const CHAVE_MARCA = 'lp:marca';
 function usarMarca(d) { try { aplicarMarca(d); return true; } catch (e) { console.warn('marca:', e); return false; } }
 async function marcaNova() {
-  const r = await fetch(`${MARCA}/odisse.json`);
-  if (!r.ok) throw new Error(`marca: erro ${r.status}`);
-  const d = await r.json();
+  const d = await buscarMarca();
   if (usarMarca(d)) guardar(CHAVE_MARCA, d);
 }
 

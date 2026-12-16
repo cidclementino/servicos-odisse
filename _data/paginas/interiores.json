@@ -12,24 +12,10 @@
    "tipo": "abertura",
    "dados": {
     "imagem": {
-     "caminho": "/interiores/images/hero-interiores-003.jpg"
+     "caminho": "/interiores/images/Residência-DCMCC-003.jpg"
     },
     "titulo": "Projeto de Interiores para revelar todo o potencial do seu espaço.",
     "texto": "Criamos ambientes residenciais e comerciais onde layout, iluminação e mobiliário são pensados como um conjunto, com rigor técnico e sensibilidade artística. Para que o espaço reflita as pessoas que o habitam ou a marca que representa.",
-    "prova": [
-     {
-      "valor": "+100.000 m²",
-      "complemento": "projetados"
-     },
-     {
-      "valor": "+50 projetos",
-      "complemento": ""
-     },
-     {
-      "valor": "5 anos",
-      "complemento": "de atuação"
-     }
-    ],
     "nota": "Resposta em até 1 dia útil."
    }
   },

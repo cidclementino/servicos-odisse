@@ -18,6 +18,9 @@ levando para cá com os parâmetros dos anúncios (`gclid`, `utm_*`) preservados
 
 ## Landing pages em módulos (20/11/2026)
 
+- **Abertura** (a primeira tela de cada serviço): no esquema secundário, imagem larga e sem véu no topo; abaixo, o título de um lado e o texto com os botões do outro. No celular o texto sai, para a imagem caber.
+- **Tamanho dos logos**: `buscarMarca()` mede o desenho dentro do arquivo (`data-caixa`, anotada pelo Universo no envio, ou o `viewBox`) e a peça recorta as margens. A altura pedida no CSS é sempre a do desenho, venha o arquivo recortado ou com a prancheta inteira.
+
 No painel as peças das landing pages se chamam **módulos** (para não confundir com o Bloco da interface do Universo); no código e nos dados ficou `blocos`.
 
 - **Biblioteca de módulos** (`assets/lp/blocos.js` + `assets/lp/blocos.css`): a raiz de todas as páginas. Cada módulo (Abertura, Abertura com serviços, Duas colunas, Antes e depois, Itens numerados, Portfólio, Itens inclusos, Texto e duas imagens, Perguntas frequentes, Autoria, Números, Chamada final) diz os campos, o exemplo e o desenho. Mudou ali, mudaram todas as páginas. Cores, estilos de texto, logos e contatos vêm de marca.odisse.com.br: os esquemas são o principal e o secundário do núcleo Arquitetos, e os logos são achados pela atribuição (enquanto o Arquitetos não tem logo principal nem assinatura vertical, entram os do Estúdio; o cabeçalho leva só o logo, sem selo; quando o arquivo é enviado no Universo, a troca é sozinha).

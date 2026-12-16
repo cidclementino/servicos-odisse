@@ -12,24 +12,10 @@
    "tipo": "abertura",
    "dados": {
     "imagem": {
-     "caminho": "/residencial/images/odisse-obras-005.jpg"
+     "caminho": "/residencial/images/residencia-altavista.jpg"
     },
     "titulo": "Uma casa pensada pra ser sua. Projetada com atenção a cada detalhe, do conceito à obra.",
     "texto": "Combinamos rigor técnico, sensibilidade artística e leitura de contexto para famílias que não buscam apenas metros quadrados, mas uma casa com identidade própria.",
-    "prova": [
-     {
-      "valor": "+100.000 m²",
-      "complemento": "projetados"
-     },
-     {
-      "valor": "+50 projetos",
-      "complemento": ""
-     },
-     {
-      "valor": "5 anos",
-      "complemento": "de atuação"
-     }
-    ],
     "nota": "Resposta em até 1 dia útil."
    }
   },

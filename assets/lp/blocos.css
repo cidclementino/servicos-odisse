@@ -32,11 +32,11 @@ body.lp[data-esquema] { background: var(--fundo); }
 
 /* ---------------------------------------------------------------- barra e logo */
 .lp-tela { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; position: relative; }
-.lp-barra { display: flex; align-items: center; flex-shrink: 0; min-height: 62px; padding: 0 var(--lp-margem); }
+.lp-barra { display: flex; align-items: center; flex-shrink: 0; min-height: 62px; padding: 0 max(var(--lp-margem), calc((100% - 1440px) / 2 + var(--lp-margem))); }
 .lp-marca { display: inline-flex; align-items: center; text-decoration: none; }
-/* uma peça da marca de uma cor: o arquivo vem em --peca, a proporção em --prop, e a forma toma a cor do texto */
+/* uma peça da marca de uma cor: o arquivo vem em --peca, a proporção do desenho em --prop (o recorte das margens do arquivo, em --tam e --pos), e a forma toma a cor do texto */
 .lp-peca { display: block; flex: none; height: var(--alt); aspect-ratio: var(--prop, 1); background: currentColor;
-  -webkit-mask: var(--peca) left center / contain no-repeat; mask: var(--peca) left center / contain no-repeat; }
+  -webkit-mask: var(--peca) var(--pos, left center) / var(--tam, contain) no-repeat; mask: var(--peca) var(--pos, left center) / var(--tam, contain) no-repeat; }
 .lp-barra .lp-logo { --alt: 19px; }
 
 /* ---------------------------------------------------------------- cabeçalho das seções: título à esquerda, texto à direita */
@@ -60,16 +60,16 @@ body.lp[data-esquema] { background: var(--fundo); }
 .lp-botao.zap:hover { background: var(--texto); color: var(--fundo); }
 .lp-botao svg { width: 18px; height: 18px; flex: none; }
 
-/* ---------------------------------------------------------------- abertura (imagem de fundo) */
-.lp-abertura { position: relative; flex: 1; display: flex; align-items: flex-end; min-height: 0; overflow: hidden; padding: 0 !important; }
-.lp-abertura-fundo { position: absolute; inset: 0; background: var(--superficie) center / cover no-repeat; }
-.lp-abertura-fundo.vazia { display: grid; place-items: center; }
-.lp-abertura-veu { position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, var(--sobreposicao) 0%, var(--sobreposicao) 42%, transparent 88%); }
-.lp-abertura-conteudo { position: relative; z-index: 2; width: 100%; padding-top: 48px; padding-bottom: clamp(40px, 8vh, 88px); }
-.lp-abertura-titulo { max-width: 15em; text-wrap: balance; overflow-wrap: break-word; }
-.lp-abertura-sub { max-width: 34em; margin-top: 16px; }
-.lp-abertura-texto { max-width: 34em; margin-top: 16px; }
-.lp-prova { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 24px 0 32px; }
+/* ---------------------------------------------------------------- abertura: a imagem larga e, na base, título de um lado, texto e botões do outro */
+.lp-abertura { flex: 1; display: flex; padding: 0 0 clamp(24px, 2.8vw, 40px) !important; }
+.lp-abertura > .lp-moldura { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: clamp(24px, 2.2vw, 32px); }
+.lp-abertura-foto { flex: 1 1 0; min-height: 260px; --pontos: var(--texto); }
+.lp-foto.lp-abertura-foto img { position: absolute; inset: 0; object-position: 50% 62%; }
+.lp-abertura-base { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, min(600px, 50%)); gap: 24px clamp(32px, 4.4vw, 64px); align-items: start; }
+.lp-abertura-titulo { max-width: 15em; line-height: 1.25 !important; text-wrap: balance; overflow-wrap: break-word; }
+.lp-abertura-sub { max-width: 34em; margin-top: 12px; }
+.lp-abertura-texto { margin: 8px 0 24px; }
+.lp-abertura .lp-botao { padding-left: 20px; padding-right: 20px; }
 .lp-nota { margin-top: 14px; color: var(--texto-secundario); }
 
 /* ---------------------------------------------------------------- abertura com serviços (página inicial)
@@ -95,9 +95,10 @@ body.lp[data-esquema] { background: var(--fundo); }
 .lp-foto { background: var(--superficie); }
 .lp-foto img { width: 100%; height: 100%; object-fit: cover; }
 .lp-foto:not(.vazia)::after, .lp-servico:not(.sem-imagem) .lp-servico-fundo::after { content: ''; position: absolute; pointer-events: none; --p: max(4px, .93cqw); inset: max(8px, 1.85cqw);
-  --g: radial-gradient(circle closest-side, var(--fundo) calc(100% - .5px), transparent);
+  --g: radial-gradient(circle closest-side, var(--pontos, var(--fundo)) calc(100% - .5px), transparent);
   background: var(--g) 0 0, var(--g) 100% 0, var(--g) 0 100%, var(--g) 100% 100%; background-size: var(--p) var(--p); background-repeat: no-repeat; }
 .lp-foto.desenho::after { display: none; } /* desenhos técnicos têm fundo claro: os pontos sumiriam neles */
+.lp-foto.lp-abertura-foto::after { --p: clamp(4px, .6cqw, 8px); inset: clamp(8px, 1.5cqw, 20px); }
 .lp-foto.vazia { display: grid; place-items: center; text-align: center; }
 .p32 { aspect-ratio: 3 / 2; } .p169 { aspect-ratio: 16 / 9; } .p34 { aspect-ratio: 3 / 4; } .p11 { aspect-ratio: 1 / 1; } .p31 { aspect-ratio: 3 / 1; }
 .lp-legenda { margin-top: 14px; }
@@ -190,7 +191,9 @@ body.lp[data-esquema] { background: var(--fundo); }
   .lp-num { grid-column: 1; grid-row: 1 / span 3; margin: 0; }
   .lp-numeros { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .lp-numero { padding: 14px 0 18px; }
-  .lp-abertura-veu { background: var(--sobreposicao); }
+  .lp-abertura-base { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .lp-abertura-texto { display: none; }
+  .lp-abertura-sub { font-size: 1rem !important; font-weight: 400 !important; line-height: 1.5 !important; }
   .lp-hub { padding-top: 10px !important; }
   .lp-grade-servicos, .lp-grade-servicos.muitos { grid-auto-rows: minmax(260px, 1fr); }
   .lp-servico-txt p { display: none; }
