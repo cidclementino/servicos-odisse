@@ -31,7 +31,9 @@ export const marca = {
   endereco: ['Rua Bananeiras, nº 361 – Sala 107', 'Manaíra, João Pessoa – PB'],
   redes: [['Instagram', 'https://www.instagram.com/odisse.estudio/'], ['TikTok', 'https://www.tiktok.com/@odisse.estudio'], ['YouTube', 'https://www.youtube.com/@odisseestudio']],
 };
-const REDES = { instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube', linkedin: 'LinkedIn', pinterest: 'Pinterest', behance: 'Behance' };
+// a Substack fica de fora (é da Elaia); rede que não está aqui usa o nome dado em Universo › Canais
+const REDES = { instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube', linkedin: 'LinkedIn', pinterest: 'Pinterest', behance: 'Behance',
+  threads: 'Threads', facebook: 'Facebook', vimeo: 'Vimeo', x: 'X' };
 
 // os logos são achados pela atribuição: a peça do Arquitetos, se já existe; enquanto falta, a do Estúdio
 export function aplicarMarca(d) {
@@ -48,7 +50,7 @@ export function aplicarMarca(d) {
     logo: peca('principal'), assinatura: peca('assinatura_vertical'),
     nome: d.nome_completo, email: c.email, telefone: c.telefone, whatsapp: c.whatsapp_link || '',
     endereco: [e.logradouro, `${e.bairro}, ${e.cidade} – ${e.uf}`],
-    redes: Object.entries(d.redes).filter(([k, u]) => REDES[k] && u).map(([k, u]) => [REDES[k], u]),
+    redes: Object.entries(d.redes).map(([k, u]) => [REDES[k] || d.nomes_canais?.[k], u]).filter(([nome, u]) => nome && /^https:\/\//.test(u)),
   });
 }
 
